@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Шлёпа и Буба: Макс-Версия</title>
+    <!-- Подключаем библиотеку для конфетти -->
+    <script src="https://jsdelivr.net"></script>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #0b0f19; color: #fff; text-align: center; padding: 30px; transition: 0.4s; margin: 0; }
+        h1 { font-size: 2.5rem; letter-spacing: 1px; margin-bottom: 5px; color: #f1f5f9; }
+        
+        .controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; align-items: center; max-width: 700px; margin: 0 auto 40px auto; padding: 15px 25px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 30px; backdrop-filter: blur(10px); box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        .control-item { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 0.95rem; }
+        select { background: #1e293b; color: #fff; border: 1px solid #475569; padding: 8px 16px; border-radius: 20px; font-weight: bold; cursor: pointer; outline: none; transition: 0.3s; }
+        select:hover { border-color: #3b82f6; box-shadow: 0 0 10px rgba(59, 130, 246, 0.5); }
+        audio { height: 36px; background: #1e293b; border-radius: 20px; border: 1px solid #475569; }
+        
+        .grid { display: flex; flex-wrap: wrap; gap: 25px; justify-content: center; max-width: 1400px; margin: 0 auto; }
+        
+        .card { 
+            background: #131a26; border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 20px; padding: 20px; width: 260px; box-shadow: 0 10px 20px rgba(0,0,0,0.3); 
+            transition: transform 0.3s cubic-bezier(0.25, 1, 0.5, 1), box-shadow 0.3s ease, opacity 0.6s ease; 
+            opacity: 0; 
+        }
+        
+        .card.visible { opacity: 1; }
+        .card:hover { transform: translateY(-12px); box-shadow: 0 20px 35px rgba(59, 130, 246, 0.2); border-color: rgba(59, 130, 246, 0.3); }
+        
+        .img-container { width: 100%; height: 180px; display: flex; justify-content: center; align-items: center; margin-bottom: 15px; position: relative; }
+        .img-container img { max-width: 90%; height: 100%; object-fit: contain; filter: drop-shadow(0 0 10px rgba(255,255,255,0.4)); transition: filter 0.3s ease; }
+        .card:hover .img-container img { filter: drop-shadow(0 0 15px rgba(59, 130, 246, 0.8)); }
+        
+        .speech { background: rgba(0, 0, 0, 0.3); border-left: 4px solid #3b82f6; padding: 12px; border-radius: 8px; text-align: left; font-style: italic; font-size: 0.95rem; line-height: 1.4; }
+        .shlepa-tag { color: #3b82f6; font-weight: bold; display: block; margin-bottom: 4px; font-style: normal; }
+
+        /* ТЕМЫ */
+        body.light { background: #f8fafc; color: #0f172a; }
+        body.light h1 { color: #1e293b; }
+        body.light .controls { background: rgba(0, 0, 0, 0.03); border-color: rgba(0, 0, 0, 0.08); }
+        body.light select, body.light audio { background: #fff; color: #0f172a; border-color: #cbd5e1; }
+        body.light .card { background: #fff; border-color: rgba(0,0,0,0.06); }
+        body.light .card:hover { border-color: #3b82f6; box-shadow: 0 20px 30px rgba(0,0,0,0.1); }
+        body.light .img-container img { filter: drop-shadow(0 4px 8px rgba(0,0,0,0.15)); }
+        body.light .speech { background: #f1f5f9; }
+
+        body.toxic { background: #051407; color: #4ade80; }
+        body.toxic h1 { color: #4ade80; }
+        body.toxic select, body.toxic audio { background: #022c11; color: #4ade80; border-color: #22c55e; }
+        body.toxic .card { background: #07220f; border-color: rgba(34, 197, 94, 0.2); }
+        body.toxic .card:hover { border-color: #22c55e; box-shadow: 0 0 20px rgba(34, 197, 94, 0.4); }
+        body.toxic .card:hover .img-container img { filter: drop-shadow(0 0 15px #22c55e); }
+        body.toxic .speech { border-left-color: #22c55e; color: #f0fdf4; }
+        body.toxic .shlepa-tag { color: #22c55e; }
+    </style>
+</head>
+<body>
+
+    <h1>Архивы Большого Шлёпы</h1>
+    <p style="color: #94a3b8; margin-top: 0;">21 факт! Листай вниз — карточки появляются. Кликни на Шлёпу для звука и конфетти!</p>
+
+    <div class="controls">
+        <div class="control-item">
+            <span>🎨 Тема:</span>
+            <select id="theme" onchange="document.body.className = this.value">
+                <option value="">🌌 Космический синий</option>
+                <option value="light">☀️ Стильный светлый</option>
+                <option value="toxic">⚡ Токсичный хакерский</option>
+            </select>
+        </div>
+        <div class="control-item">
+            <span>🎵 Музыка:</span>
+            <audio src="sandman.mp3" controls loop></audio>
+        </div>
+    </div>
+
+    <div class="grid" id="gallery"></div>
+
+    <script>
+        // Теперь здесь 21 факт! Можно менять текст прямо внутри кавычек
+        const facts = [
+            "Лапу в тостер сунул в первой же серии!", 
+            "Боится обычного пылесоса. Слабак!", 
+            "Обожает сыр, а я — пельмени.", 
+            "Танцует под Sandman как безумный.", 
+            "Качается на люстрах. Прощай, потолок.", 
+            "Всего 4 зуба, а грызёт всё подряд.", 
+            "Разнесёт кухню за пять минут.", 
+            "Одежду не носит, ходит королём.", 
+            "Подружился с попугаем на свою голову.", 
+            "Сделал самолётик из куска пиццы.",
+            "Борода у него мягче, чем моя шерсть. Ну, так говорят.", 
+            "Глаза от удивления становятся как тарелки для пельменей.", 
+            "Упал со скейтборда. Нет у него грации дикого каракала!", 
+            "Перепутал порошок с сахаром. Чай получился мыльным.", 
+            "Искренне боится своего отражения в зеркале. Смешно!", 
+            "Нажимает все кнопки подряд в лифте. Меня это бесит!", 
+            "Боится темноты, поэтому спит только со светящейся луной.", 
+            "Если дать ему пластилин, он слепит из него кучу грязи.", 
+            "Умеет прыгать выше головы, чтобы стащить колбасу.", 
+            "Он добряк, но в квартиру я бы его всё равно не пустил!",
+            "А это уже конец! Над сайтом трудился 11 летный пацан и гугл ии эт кста мой текст нажмите на шлепу"
+        ];
+
+        const gallery = document.getElementById('gallery');
+        
+        // Генерируем 21 карточку Бубы (от buba1.png до buba21.png)
+        for (let i = 1; i <= 21; i++) {
+            gallery.innerHTML += `
+                <div class="card">
+                    <div class="img-container">
+                        <img src="buba${i}.png" alt="Буба">
+                    </div>
+                    <div class="speech">
+                        <span class="shlepa-tag">Большой Шлёпа вещает:</span>
+                        "${facts[i-1]}"
+                    </div>
+                </div>
+            `;
+        }
+
+        // Карточка Шлёпы со звуком и конфетти
+        gallery.innerHTML += `
+            <div class="card" onclick="clickShlepa()" style="border-color: #ff4757; background: rgba(255, 71, 87, 0.05); cursor: pointer;">
+                <div class="img-container">
+                    <img src="shlepa.png" alt="Большой Шлёпа">
+                </div>
+                <div class="speech" style="border-left-color: #ff4757;">
+                    <span class="shlepa-tag" style="color: #ff4757;">А это Я — Большой Шлёпа! (Жми на меня)</span>
+                    "Я слежу за этим белым чудиком. Мятные пельмени мне в миску, если я вру!"
+                </div>
+                <audio id="shlepaAudio" src="shlepa_roar.mp3"></audio>
+            </div>
+        `;
+
+        // Функция при клике на Шлёпу (Звук + Конфетти)
+        function clickShlepa() {
+            document.getElementById('shlepaAudio').play();
+            confetti({
+                particleCount: 150,
+                spread: 80,
+                origin: { y: 0.6 }
+            });
+        }
+
+        // Анимация плавного вылета карточек при скролле
+        const cards = document.querySelectorAll('.card');
+        const observer = new IntersectionObserver(entries => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        cards.forEach(card => observer.observe(card));
+    </script>
+</body>
+</html>
